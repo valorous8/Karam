@@ -221,6 +221,16 @@ body::after{display:none}
 @keyframes gxLoad{to{width:100%}}
 @keyframes gxTw{from{opacity:.45}to{opacity:.95}}
 @media print{#gxSplash{display:none!important}}
+/* ===== Galaxy exit button + goodbye splash ===== */
+.gx-exit{margin-inline-start:auto;margin-top:16px;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);
+ background:rgba(255,255,255,.12);color:#fff;font:700 14px Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 0 14px rgba(160,120,255,.35)}
+.gx-exit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gx-exit:active{transform:scale(.96)}
+#gxSplash.gx-bye .gx-bar i{width:100%;animation:gxUnload 2.6s linear forwards}
+.gx-sub{margin-top:10px;color:#cfd6ff;font:600 16px Tajawal,system-ui,sans-serif;min-height:22px;text-align:center;padding:0 20px}
+.gx-ret{margin-top:18px;padding:9px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;
+ font:700 15px Tajawal,system-ui,sans-serif;cursor:pointer;display:none}
+@keyframes gxUnload{to{width:0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
 <meta name="theme-color" content="#0b0d26">
@@ -269,11 +279,49 @@ body::after{display:none}
     setTimeout(function(){sp.remove();},700);},3000);
 })();
 </script>
+<script>
+/* ===== Galaxy sounds + exit ===== */
+(function(){
+  var SND={startup:'sounds/startup.mp3',notify:'sounds/notify.mp3',success:'sounds/success.mp3',exit:'sounds/exit.mp3'};
+  var cache={};
+  function get(n){ if(!cache[n]){ cache[n]=new Audio(SND[n]); cache[n].preload='auto'; } return cache[n]; }
+  // تشغيل أي صوت من أي مكان بالبرنامج: gxSound('success') أو gxSound('notify')
+  window.gxSound=function(n){ try{ var a=get(n); a.currentTime=0; var p=a.play(); if(p&&p.catch)p.catch(function(){}); return p; }catch(e){} };
+  for(var k in SND) get(k);
+
+  // صوت البداية: المتصفح يمنع الصوت قبل أول لمسة، فإن مُنع يشتغل مع أول لمسة خلال 10 ثوانٍ
+  var t0=Date.now(), started=false;
+  function firstTouch(){ document.removeEventListener('pointerdown',firstTouch,true);
+    if(!started && Date.now()-t0<10000){ started=true; window.gxSound('startup'); } }
+  try{ var p=get('startup').play(); if(p&&p.then){ p.then(function(){started=true;}).catch(function(){ document.addEventListener('pointerdown',firstTouch,true); }); } else started=true; }
+  catch(e){ document.addEventListener('pointerdown',firstTouch,true); }
+
+  function bye(){
+    if(!confirm('هل تريد الخروج من البرنامج؟')) return;
+    var st=get('startup'); try{st.pause();}catch(e){}
+    var old=document.getElementById('gxSplash'); if(old) old.remove();
+    var sp=document.createElement('div'); sp.id='gxSplash'; sp.className='noprint gx-bye';
+    sp.innerHTML='<div class="gx-big" id="gxByeLogo"></div><div class="gx-title">GALAXY</div><div class="gx-sub">إلى اللقاء</div><div class="gx-bar"><i></i></div><button type="button" class="gx-ret">رجوع للبرنامج</button>';
+    document.body.appendChild(sp);
+    window.gxMount(document.getElementById('gxByeLogo'),'gxb');
+    window.gxSound('exit');
+    sp.querySelector('.gx-ret').onclick=function(){ try{get('exit').pause();}catch(e){} sp.remove(); };
+    setTimeout(function(){
+      try{ window.close(); }catch(e){}
+      // إذا رفض النظام الإغلاق (يحصل غالباً بالمتصفح والتطبيق المثبّت) نُبقي شاشة الوداع
+      setTimeout(function(){ if(!sp.isConnected) return;
+        sp.querySelector('.gx-sub').textContent='تم الخروج — يمكنك إغلاق التطبيق الآن';
+        sp.querySelector('.gx-ret').style.display='inline-block'; },400);
+    },2900);
+  }
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#gxExit')) bye(); });
+})();
+</script>
 
 <div id="sky" aria-hidden="true"><div class="pl p1"></div><div class="pl p2"></div><div class="pl p3"></div><div class="pl p4"></div><div class="pl p5"></div><div class="pl p6"></div><b style="top:12%;left:78%"></b></div>
 <script>(function(){var s=document.getElementById('sky'),f=document.createDocumentFragment();for(var k=0;k<70;k++){var i=document.createElement('i'),z=Math.random()<.25?2.6:Math.random()*1.4+1;i.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;--d:'+(2+Math.random()*4).toFixed(1)+'s;--l:-'+(Math.random()*6).toFixed(1)+'s';if(z>2.5)i.className='sb';f.appendChild(i)}s.appendChild(f)})();</script>
 <div class="wrap">
-<header class="hd noprint"><div class="logo gx-hlogo" id="gxHeadLogo"></div><script>gxMount(document.getElementById("gxHeadLogo"),"gxh");</script><div><h1>Galaxy</h1><small>إدارة المبيعات والمستودعات</small></div></header>
+<header class="hd noprint"><div class="logo gx-hlogo" id="gxHeadLogo"></div><script>gxMount(document.getElementById("gxHeadLogo"),"gxh");</script><div><h1>Galaxy</h1><small>إدارة المبيعات والمستودعات</small></div><button type="button" class="gx-exit" id="gxExit" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span>خروج</span></button></header>
 <nav class="noprint" id="nav">
 <button data-t="st" class="on"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span>المستودعات</span></button>
 <button data-t="sale"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6"/></svg><span>المبيعات</span></button>

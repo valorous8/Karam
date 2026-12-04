@@ -1,7 +1,8 @@
 // غيّر رقم الإصدار عند رفع نسخة جديدة من البرنامج
-const VERSION = 'karam-v4';
+const VERSION = 'karam-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
+  './sounds/startup.mp3', './sounds/notify.mp3', './sounds/success.mp3', './sounds/exit.mp3'];
 const EXTERNAL = ['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'];
 
 self.addEventListener('install', e => {
