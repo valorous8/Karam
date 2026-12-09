@@ -85,10 +85,22 @@
     {id:'rainbow',name:'ألوان الطيف',c:'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)'}
   ];
   var VARS=['--h1','--h2','--pri','--acc'];
-  function applyMode(){ var r=document.documentElement;
-    if(S.mode==='dark'||S.mode==='light') r.setAttribute('data-theme',S.mode); else r.removeAttribute('data-theme');
+  var DARKV='--bg:#0d1426;--card:#151f38;--ink:#e8edf8;--mute:#9aa8c7;--line:#2a3858;--pri-ink:#0a1a3d;--gain:#5dd39a;--loss:#ff8b83;--warn:#3a3317';
+  var LIGHTV='--bg:#f1f4fb;--card:#fff;--ink:#121b33;--mute:#5a6784;--line:#d8dff0;--pri-ink:#fff;--gain:#0b7a43;--loss:#b3261e;--warn:#fff4d6';
+  var modeCss=document.createElement('style'); modeCss.id='gxModeCss'; document.head.appendChild(modeCss);
+  var modeBusy=false;
+  function applyMode(){ var r=document.documentElement; modeBusy=true;
+    if(S.mode==='dark'||S.mode==='light'){ if(r.getAttribute('data-theme')!==S.mode) r.setAttribute('data-theme',S.mode); }
+    else if(r.hasAttribute('data-theme')) r.removeAttribute('data-theme');
+    modeBusy=false;
+    var v=S.mode==='dark'?DARKV:S.mode==='light'?LIGHTV:'';
+    modeCss.textContent=v?(':root{'+v.split(';').map(function(x){return x+'!important';}).join(';')+'}'):'';
     var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',(S.mode==='light')?'#12307a':'#0b0d26'); }
   applyMode();
+  /* البرنامج الداخلي قد يغيّر المظهر بنفسه: نرجّع اختيار المستخدم فوراً */
+  new MutationObserver(function(){ if(!modeBusy&&(S.mode==='dark'||S.mode==='light')&&document.documentElement.getAttribute('data-theme')!==S.mode) applyMode(); })
+    .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  setInterval(function(){ if((S.mode==='dark'||S.mode==='light')&&document.documentElement.getAttribute('data-theme')!==S.mode) applyMode(); },1500);
   var root=document.documentElement, raf=0, hue=0, lastT=0;
   function isDark(){ var t=root.getAttribute('data-theme'); if(t) return t==='dark'; return matchMedia('(prefers-color-scheme: dark)').matches; }
   function setHue(h){ h=((h%360)+360)%360; var d=isDark();

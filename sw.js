@@ -1,7 +1,7 @@
 // Service Worker لبرنامج Galaxy
 // الطريقة: "الشبكة أولاً" — إذا في إنترنت بيجيب أحدث نسخة دائماً ويحفظها،
 // وإذا ما في إنترنت بيفتح آخر نسخة محفوظة.
-const CACHE = 'galaxy-v4';
+const CACHE = 'galaxy-v6';
 const CORE = [
   './',
   './index.html',
